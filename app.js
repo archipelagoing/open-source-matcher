@@ -37,14 +37,16 @@ const projects = [
   {name:"DSPy", initials:"DS", language:"Python", interest:"Agents & reasoning", time:"medium", desc:"Experiment with declarative programming, optimization, and evaluation for language-model pipelines.", stars:"25k", repo:"https://github.com/stanfordnlp/dspy", issues:"https://github.com/stanfordnlp/dspy/issues"}
 ];
 
-const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
+const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), search: document.querySelector('#search'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), sort: document.querySelector('#sort'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
 const timeRank = {small: 1, medium: 2, large: 3};
 
 function matches(project) {
   const language = els.language.value, interest = els.interest.value, time = els.time.value;
+  const query = els.search.value.trim().toLowerCase();
   const signals = [language !== 'any' && project.language === language, interest !== 'any' && project.interest === interest, time !== 'any' && timeRank[project.time] <= timeRank[time]];
   const score = signals.filter(Boolean).length;
-  return {project, score};
+  const searchable = `${project.name} ${project.desc} ${project.language} ${project.interest}`.toLowerCase();
+  return {project, score, searchableMatch: !query || searchable.includes(query)};
 }
 
 function card({project, score}) {
@@ -53,12 +55,17 @@ function card({project, score}) {
 }
 
 function render() {
-  const ranked = projects.map(matches).sort((a,b) => b.score - a.score || a.project.name.localeCompare(b.project.name));
-  const filtered = ranked.filter(item => item.score > 0 || [els.language.value, els.interest.value, els.time.value].every(v => v === 'any'));
+  const filtered = projects.map(matches).filter(item => item.searchableMatch && (item.score > 0 || [els.language.value, els.interest.value, els.time.value].every(v => v === 'any')));
+  filtered.sort((a,b) => {
+    if (els.sort.value === 'name') return a.project.name.localeCompare(b.project.name);
+    if (els.sort.value === 'time') return timeRank[a.project.time] - timeRank[b.project.time] || b.score - a.score;
+    return b.score - a.score || a.project.name.localeCompare(b.project.name);
+  });
   els.grid.innerHTML = filtered.map(card).join('');
   els.empty.hidden = filtered.length > 0;
   els.label.textContent = `${filtered.length} match${filtered.length === 1 ? '' : 'es'}`;
   els.count.textContent = projects.length;
 }
-[els.language, els.interest, els.time].forEach(el => el.addEventListener('change', render));
+[els.language, els.interest, els.time, els.sort].forEach(el => el.addEventListener('change', render));
+els.search.addEventListener('input', render);
 render();

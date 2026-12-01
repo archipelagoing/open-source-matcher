@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="search-sort.css" />
   </head>
   <body>
     <header class="site-header">
@@ -31,9 +32,11 @@
       <section class="finder" aria-labelledby="finder-title">
         <div class="section-heading"><span class="step">01</span><h2 id="finder-title">Tell us your signal</h2><span class="rule"></span><span class="mono">takes 30 sec</span></div>
         <div class="controls">
+          <label class="search-control">Search projects<input id="search" type="search" placeholder="e.g. retrieval, Arm, LLMs" /></label>
           <label>What do you want to work with?<select id="language"><option value="any">Any language</option><option>Python</option><option>Java</option><option>C</option><option>C++</option><option>Swift</option><option>Scala</option></select></label>
           <label>What sounds fun?<select id="interest"><option value="any">Anything goes</option><option>LLMs & NLP</option><option>Model evaluation</option><option>Efficient ML</option><option>Information retrieval</option><option>Interpretability</option><option>Agents & reasoning</option><option>ML systems</option><option>Hardware & inference</option><option>Data & analytics</option></select></label>
           <label>How much time do you have?<select id="time"><option value="any">Flexible</option><option value="small">A few hours</option><option value="medium">A weekend</option><option value="large">I’m all in</option></select></label>
+          <label>Sort by<select id="sort"><option value="match">Best match</option><option value="name">Project name</option><option value="time">Smallest time commitment</option></select></label>
         </div>
       </section>
 
