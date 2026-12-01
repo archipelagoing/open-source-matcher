@@ -1,6 +1,6 @@
-# Good First Repo
+# Open Source Matcher
 
-A dependency-free open-source project matchmaker. Choose a language, an area of interest, and the time you have available; the app ranks a small, hand-curated shortlist and links directly to each project's repository and issue tracker.
+A dependency-free open-source project matchmaker personalized around Archisa's ML research, Python/PyTorch experience, information retrieval work, and interest in efficient and interpretable AI. Choose a language, an area of interest, and the time you have available; the app ranks a curated shortlist and links directly to each project's repository and issue tracker.
 
 ## Run it
 
