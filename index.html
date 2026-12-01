@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="search-sort.css" />
+    <link rel="stylesheet" href="notes.css" />
   </head>
   <body>
     <header class="site-header">
@@ -44,6 +45,11 @@
         <div class="section-heading"><span class="step">02</span><h2 id="results-title">Your shortlist</h2><span class="rule"></span><span class="mono" id="result-label">12 matches</span></div>
         <div id="project-grid" class="project-grid"></div>
         <div id="empty-state" class="empty-state" hidden>No exact matches yet. Try widening one of your signals.</div>
+      </section>
+
+      <section class="notes-section" aria-labelledby="notes-title">
+        <div class="section-heading"><span class="step">03</span><h2 id="notes-title">Your exploration notes</h2><span class="rule"></span><span class="mono">saved in this browser</span></div>
+        <div class="notes-wrap"><textarea id="notes" rows="7" placeholder="Paste a project link, jot down an idea, or leave yourself a next step..."></textarea><div class="notes-actions"><span id="notes-status" class="mono">Nothing saved yet</span><button id="save-notes" type="button">Save notes ↗</button><button id="clear-notes" class="text-button" type="button">Clear</button></div></div>
       </section>
     </main>
 

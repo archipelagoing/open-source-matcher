@@ -38,6 +38,8 @@ const projects = [
 ];
 
 const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), search: document.querySelector('#search'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), sort: document.querySelector('#sort'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
+const notes = document.querySelector('#notes');
+const notesStatus = document.querySelector('#notes-status');
 const timeRank = {small: 1, medium: 2, large: 3};
 
 function matches(project) {
@@ -68,4 +70,16 @@ function render() {
 }
 [els.language, els.interest, els.time, els.sort].forEach(el => el.addEventListener('change', render));
 els.search.addEventListener('input', render);
+
+const savedNotes = localStorage.getItem('open-source-matcher-notes');
+if (savedNotes) { notes.value = savedNotes; notesStatus.textContent = 'Saved locally'; }
+document.querySelector('#save-notes').addEventListener('click', () => {
+  localStorage.setItem('open-source-matcher-notes', notes.value);
+  notesStatus.textContent = 'Saved just now';
+});
+document.querySelector('#clear-notes').addEventListener('click', () => {
+  notes.value = '';
+  localStorage.removeItem('open-source-matcher-notes');
+  notesStatus.textContent = 'Nothing saved yet';
+});
 render();
