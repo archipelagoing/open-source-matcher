@@ -84,6 +84,7 @@ function render() {
 }
 [els.language, els.interest, els.time, els.sort, els.contribution, els.difficulty, els.goodFirst, els.platform, els.freshness, els.saved].forEach(el => el.addEventListener('change', render));
 els.search.addEventListener('input', render);
+document.querySelector('#apply-signals').addEventListener('click', () => { render(); document.querySelector('#results-title').scrollIntoView({behavior: 'smooth', block: 'start'}); });
 els.grid.addEventListener('click', event => {
   const cardEl = event.target.closest('[data-project]');
   if (!cardEl) return;
