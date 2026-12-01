@@ -40,6 +40,7 @@ const projects = [
 const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), search: document.querySelector('#search'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), sort: document.querySelector('#sort'), contribution: document.querySelector('#contribution'), difficulty: document.querySelector('#difficulty'), goodFirst: document.querySelector('#good-first'), platform: document.querySelector('#platform'), freshness: document.querySelector('#freshness'), saved: document.querySelector('#saved'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
 const notes = document.querySelector('#notes');
 const notesStatus = document.querySelector('#notes-status');
+const signalCount = document.querySelector('#signal-count');
 const timeRank = {small: 1, medium: 2, large: 3};
 const savedProjects = JSON.parse(localStorage.getItem('open-source-matcher-saved') || '[]');
 const projectNotes = JSON.parse(localStorage.getItem('open-source-matcher-project-notes') || '{}');
@@ -68,6 +69,8 @@ function card({project, score}) {
 }
 
 function render() {
+  const activeFilters = [els.search.value.trim(), els.language.value !== 'any', els.interest.value !== 'any', els.time.value !== 'any', els.contribution.value !== 'any', els.difficulty.value !== 'any', els.goodFirst.value !== 'any', els.platform.value !== 'any', els.freshness.value !== 'any', els.saved.value !== 'any'].filter(Boolean).length;
+  signalCount.textContent = String(activeFilters).padStart(2, '0');
   const filtered = projects.map(matches).filter(item => item.searchableMatch && item.criteriaMatch && (item.score > 0 || [els.language.value, els.interest.value, els.time.value].every(v => v === 'any')));
   filtered.sort((a,b) => {
     if (els.sort.value === 'name') return a.project.name.localeCompare(b.project.name);
