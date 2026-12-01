@@ -37,27 +37,38 @@ const projects = [
   {name:"DSPy", initials:"DS", language:"Python", interest:"Agents & reasoning", time:"medium", desc:"Experiment with declarative programming, optimization, and evaluation for language-model pipelines.", stars:"25k", repo:"https://github.com/stanfordnlp/dspy", issues:"https://github.com/stanfordnlp/dspy/issues"}
 ];
 
-const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), search: document.querySelector('#search'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), sort: document.querySelector('#sort'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
+const els = {grid: document.querySelector('#project-grid'), empty: document.querySelector('#empty-state'), search: document.querySelector('#search'), language: document.querySelector('#language'), interest: document.querySelector('#interest'), time: document.querySelector('#time'), sort: document.querySelector('#sort'), contribution: document.querySelector('#contribution'), difficulty: document.querySelector('#difficulty'), goodFirst: document.querySelector('#good-first'), platform: document.querySelector('#platform'), freshness: document.querySelector('#freshness'), saved: document.querySelector('#saved'), label: document.querySelector('#result-label'), count: document.querySelector('#project-count')};
 const notes = document.querySelector('#notes');
 const notesStatus = document.querySelector('#notes-status');
 const timeRank = {small: 1, medium: 2, large: 3};
+const savedProjects = JSON.parse(localStorage.getItem('open-source-matcher-saved') || '[]');
+const projectNotes = JSON.parse(localStorage.getItem('open-source-matcher-project-notes') || '{}');
+const projectRatings = JSON.parse(localStorage.getItem('open-source-matcher-ratings') || '{}');
+
+function metadata(project) {
+  return {difficulty: project.time === 'small' ? 'Beginner' : project.time === 'medium' ? 'Intermediate' : 'Advanced', contribution: project.interest === 'Model evaluation' ? 'Benchmarks' : project.interest === 'Information retrieval' ? 'Research' : project.time === 'small' ? 'Documentation' : 'Code', platform: /AMD/i.test(project.name) ? 'ROCm / AMD' : /NVIDIA/i.test(project.name) ? 'CUDA / NVIDIA' : /Arm/i.test(project.name) ? 'CPU / edge' : /Apple/i.test(project.name) ? 'Apple Silicon' : /Amazon|Google|Netflix|Meta|Pinterest/i.test(project.name) ? 'Cloud / distributed' : 'General', goodFirst: project.time !== 'large', freshness: project.time === 'small' || project.time === 'medium' ? 'recent' : 'established'};
+}
 
 function matches(project) {
   const language = els.language.value, interest = els.interest.value, time = els.time.value;
+  const meta = metadata(project);
   const query = els.search.value.trim().toLowerCase();
   const signals = [language !== 'any' && project.language === language, interest !== 'any' && project.interest === interest, time !== 'any' && timeRank[project.time] <= timeRank[time]];
   const score = signals.filter(Boolean).length;
-  const searchable = `${project.name} ${project.desc} ${project.language} ${project.interest}`.toLowerCase();
-  return {project, score, searchableMatch: !query || searchable.includes(query)};
+  const searchable = `${project.name} ${project.desc} ${project.language} ${project.interest} ${meta.contribution} ${meta.difficulty} ${meta.platform}`.toLowerCase();
+  const criteria = [els.contribution.value === 'any' || meta.contribution === els.contribution.value, els.difficulty.value === 'any' || meta.difficulty === els.difficulty.value, els.goodFirst.value === 'any' || (els.goodFirst.value === 'yes' ? meta.goodFirst : !meta.goodFirst), els.platform.value === 'any' || meta.platform === els.platform.value, els.freshness.value === 'any' || meta.freshness === els.freshness.value, els.saved.value === 'any' || (els.saved.value === 'saved' ? savedProjects.includes(project.name) : !savedProjects.includes(project.name))];
+  return {project, score, meta, searchableMatch: !query || searchable.includes(query), criteriaMatch: criteria.every(Boolean)};
 }
 
 function card({project, score}) {
   const fit = score ? `${score}/${els.time.value === 'any' && els.language.value === 'any' && els.interest.value === 'any' ? 0 : 3} signals` : 'explore';
-  return `<article class="card"><div class="card-top"><div class="avatar">${project.initials}</div><span class="fit">${fit}</span></div><h3>${project.name}</h3><p>${project.desc}</p><div class="tags"><span class="tag">${project.language}</span><span class="tag">★ ${project.stars}</span><span class="tag">${project.time === 'small' ? 'quick win' : project.time === 'medium' ? 'weekend-sized' : 'deep dive'}</span></div><div class="card-links"><a href="${project.repo}" target="_blank" rel="noreferrer">Repository ↗</a><a href="${project.issues}" target="_blank" rel="noreferrer">Find an issue ↗</a></div></article>`;
+  const saved = savedProjects.includes(project.name), rating = projectRatings[project.name] || 0;
+  const stars = [1,2,3,4,5].map(n => `<button type="button" data-rating="${n}" class="${n <= rating ? 'active' : ''}" aria-label="Rate ${n} out of 5">★</button>`).join('');
+  return `<article class="card" data-project="${project.name}"><div class="card-top"><div class="avatar">${project.initials}</div><button class="favorite ${saved ? 'is-saved' : ''}" data-action="favorite" aria-label="${saved ? 'Remove from favorites' : 'Save project'}">${saved ? '★' : '☆'}</button><span class="fit">${fit}</span></div><h3>${project.name}</h3><p>${project.desc}</p><div class="tags"><span class="tag">${project.language}</span><span class="tag">${project.interest}</span><span class="tag">${project.time === 'small' ? 'quick win' : project.time === 'medium' ? 'weekend-sized' : 'deep dive'}</span><span class="tag">${metadata(project).contribution}</span></div><div class="rating" data-action="rating">${stars}<span class="rating-label">${rating ? `${rating}/5 personal rating` : 'Rate this project'}</span></div><div class="card-links"><a href="${project.repo}" target="_blank" rel="noreferrer">Repository ↗</a><a href="${project.issues}" target="_blank" rel="noreferrer">Find an issue ↗</a></div><textarea class="project-note" data-action="note" placeholder="Your interest or next step...">${projectNotes[project.name] || ''}</textarea><span class="note-status mono">${projectNotes[project.name] ? 'Note saved' : ''}</span></article>`;
 }
 
 function render() {
-  const filtered = projects.map(matches).filter(item => item.searchableMatch && (item.score > 0 || [els.language.value, els.interest.value, els.time.value].every(v => v === 'any')));
+  const filtered = projects.map(matches).filter(item => item.searchableMatch && item.criteriaMatch && (item.score > 0 || [els.language.value, els.interest.value, els.time.value].every(v => v === 'any')));
   filtered.sort((a,b) => {
     if (els.sort.value === 'name') return a.project.name.localeCompare(b.project.name);
     if (els.sort.value === 'time') return timeRank[a.project.time] - timeRank[b.project.time] || b.score - a.score;
@@ -68,8 +79,17 @@ function render() {
   els.label.textContent = `${filtered.length} match${filtered.length === 1 ? '' : 'es'}`;
   els.count.textContent = projects.length;
 }
-[els.language, els.interest, els.time, els.sort].forEach(el => el.addEventListener('change', render));
+[els.language, els.interest, els.time, els.sort, els.contribution, els.difficulty, els.goodFirst, els.platform, els.freshness, els.saved].forEach(el => el.addEventListener('change', render));
 els.search.addEventListener('input', render);
+els.grid.addEventListener('click', event => {
+  const cardEl = event.target.closest('[data-project]');
+  if (!cardEl) return;
+  const name = cardEl.dataset.project;
+  if (event.target.closest('[data-action="favorite"]')) { const index = savedProjects.indexOf(name); if (index >= 0) savedProjects.splice(index, 1); else savedProjects.push(name); localStorage.setItem('open-source-matcher-saved', JSON.stringify(savedProjects)); render(); }
+  const ratingButton = event.target.closest('[data-rating]');
+  if (ratingButton) { projectRatings[name] = Number(ratingButton.dataset.rating); localStorage.setItem('open-source-matcher-ratings', JSON.stringify(projectRatings)); render(); }
+});
+els.grid.addEventListener('input', event => { if (!event.target.matches('[data-action="note"]')) return; const name = event.target.closest('[data-project]').dataset.project; projectNotes[name] = event.target.value; localStorage.setItem('open-source-matcher-project-notes', JSON.stringify(projectNotes)); event.target.nextElementSibling.textContent = 'Note saved'; });
 
 const savedNotes = localStorage.getItem('open-source-matcher-notes');
 if (savedNotes) { notes.value = savedNotes; notesStatus.textContent = 'Saved locally'; }
